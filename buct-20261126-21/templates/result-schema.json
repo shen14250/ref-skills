@@ -1,0 +1,108 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "检索式与证据链整理 result.json 字段字典与示例（示例仅说明接口，不冒充正式案例结果）。",
+  "title": "SearchEvidenceResult",
+  "type": "object",
+  "required": ["case_id", "status", "output_contract", "concepts", "search_queries", "evidence_chain", "included_references", "excluded_candidates", "sources", "uncertainty", "change_log"],
+  "properties": {
+    "case_id": { "type": "string" },
+    "status": { "type": "string", "enum": ["success", "partial", "failed"] },
+    "output_contract": { "type": "object" },
+    "concepts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["concept", "zh_terms", "en_terms", "synonyms", "controlled_vocab"],
+        "properties": {
+          "concept": { "type": "string" },
+          "zh_terms": { "type": "array", "items": { "type": "string" } },
+          "en_terms": { "type": "array", "items": { "type": "string" } },
+          "synonyms": { "type": "array", "items": { "type": "string" } },
+          "controlled_vocab": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "search_queries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["database", "time_range", "query", "field_tags", "notes", "reproducible"],
+        "properties": {
+          "database": { "type": "string" },
+          "time_range": { "type": "string" },
+          "query": { "type": "string" },
+          "field_tags": { "type": "array", "items": { "type": "string" } },
+          "notes": { "type": "string" },
+          "reproducible": { "type": "boolean" }
+        }
+      }
+    },
+    "evidence_chain": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["step", "count", "note", "estimate"],
+        "properties": {
+          "step": { "type": "string" },
+          "count": { "type": "integer" },
+          "note": { "type": "string" },
+          "estimate": { "type": "boolean" }
+        }
+      }
+    },
+    "included_references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ref_id", "full_reference", "source", "inclusion_reason", "exclusion_reason"],
+        "properties": {
+          "ref_id": { "type": "string" },
+          "full_reference": { "type": "string" },
+          "source": { "type": "string" },
+          "inclusion_reason": { "type": "string" },
+          "exclusion_reason": { "type": "string" }
+        }
+      }
+    },
+    "excluded_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ref_id", "full_reference", "exclusion_reason"],
+        "properties": {
+          "ref_id": { "type": "string" },
+          "full_reference": { "type": "string" },
+          "exclusion_reason": { "type": "string" }
+        }
+      }
+    },
+    "sources": { "type": "array", "items": { "type": "string" } },
+    "uncertainty": { "type": "array", "items": { "type": "string" } },
+    "change_log": { "type": "array", "items": { "type": "string" } }
+  },
+  "examples": [
+    {
+      "case_id": "example-only",
+      "status": "success",
+      "output_contract": {},
+      "concepts": [
+        { "concept": "深度学习", "zh_terms": ["深度学习"], "en_terms": ["deep learning"], "synonyms": ["深度神经网络", "neural network"], "controlled_vocab": [] }
+      ],
+      "search_queries": [
+        { "database": "Web of Science", "time_range": "2019-2024", "query": "TS=(\"deep learning\") AND TS=(catalysis)", "field_tags": ["TS"], "notes": "示例检索式", "reproducible": true }
+      ],
+      "evidence_chain": [
+        { "step": "检索", "count": 120, "note": "示例命中数", "estimate": true },
+        { "step": "初筛", "count": 30, "note": "题名与摘要初筛", "estimate": false },
+        { "step": "入选", "count": 5, "note": "全文精读后入选", "estimate": false }
+      ],
+      "included_references": [
+        { "ref_id": "r1", "full_reference": "张三. 题名[J]. 刊名, 2020, 78(3): 245-252.", "source": "Web of Science", "inclusion_reason": "与主题核心概念直接匹配", "exclusion_reason": "无" }
+      ],
+      "excluded_candidates": [],
+      "sources": ["/input/case.json"],
+      "uncertainty": [],
+      "change_log": []
+    }
+  ]
+}
