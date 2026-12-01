@@ -1,0 +1,107 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "参考文献格式统一与查重 result.json 字段字典与示例（示例仅说明接口，不冒充正式案例结果）。",
+  "title": "ReferenceFormatDedupResult",
+  "type": "object",
+  "required": ["case_id", "status", "output_contract", "references", "merges", "missing_report", "sources", "uncertainty", "change_log"],
+  "properties": {
+    "case_id": { "type": "string", "description": "来自 /input/case.json" },
+    "status": { "type": "string", "enum": ["success", "partial", "failed"], "description": "由校验决定" },
+    "output_contract": { "type": "object", "description": "复制并填写 case.json 的 output_contract 全字段" },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "number", "authors", "title", "year", "formatted", "missing", "missing_fields", "source_ids"],
+        "properties": {
+          "id": { "type": "string" },
+          "number": { "type": "string", "description": "GB/T 7714 顺序编码 [1] 到 [n]" },
+          "authors": { "type": "string" },
+          "title": { "type": "string" },
+          "year": { "type": "string" },
+          "container": { "type": "string" },
+          "volume": { "type": "string" },
+          "issue": { "type": "string" },
+          "pages": { "type": "string" },
+          "doi": { "type": "string" },
+          "type": { "type": "string", "enum": ["J", "M", "C", "D", "P", "R", "S", "EB-OL"] },
+          "publisher": { "type": "string" },
+          "place": { "type": "string" },
+          "url": { "type": "string" },
+          "formatted": { "type": "string", "description": "规范格式字符串，如 作者. 题名[J]. 刊名, 年, 卷(期): 页码." },
+          "missing": { "type": "boolean" },
+          "missing_fields": { "type": "array", "items": { "type": "string", "enum": ["volume", "issue", "pages", "doi"] } },
+          "source_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "merges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kept_id", "merged_ids", "merge_reason", "evidence"],
+        "properties": {
+          "kept_id": { "type": "string" },
+          "merged_ids": { "type": "array", "items": { "type": "string" } },
+          "merge_reason": { "type": "string" },
+          "evidence": { "type": "string" }
+        }
+      }
+    },
+    "missing_report": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item", "missing_fields", "detail"],
+        "properties": {
+          "item": { "type": "string" },
+          "missing_fields": { "type": "array", "items": { "type": "string" } },
+          "detail": { "type": "string" }
+        }
+      }
+    },
+    "sources": { "type": "array", "items": { "type": "string" } },
+    "uncertainty": { "type": "array", "items": { "type": "string" } },
+    "change_log": { "type": "array", "items": { "type": "string" } }
+  },
+  "examples": [
+    {
+      "case_id": "example-only",
+      "status": "success",
+      "output_contract": {},
+      "references": [
+        {
+          "id": "r1",
+          "number": "[1]",
+          "authors": "张三, 李四, 王五",
+          "title": "基于深度学习的催化剂活性预测",
+          "year": "2020",
+          "container": "化学学报",
+          "volume": "78",
+          "issue": "3",
+          "pages": "245-252",
+          "doi": "10.xxxx/xxxxx",
+          "type": "J",
+          "formatted": "张三, 李四, 王五. 基于深度学习的催化剂活性预测[J]. 化学学报, 2020, 78(3): 245-252. DOI: 10.xxxx/xxxxx.",
+          "missing": false,
+          "missing_fields": [],
+          "source_ids": ["raw1", "raw3"]
+        }
+      ],
+      "merges": [
+        {
+          "kept_id": "r1",
+          "merged_ids": ["raw1", "raw3"],
+          "merge_reason": "同 DOI 且题名归一化一致",
+          "evidence": "raw1 与 raw3 的 doi 相同，题名去标点后一致"
+        }
+      ],
+      "missing_report": [
+        { "item": "[2]", "missing_fields": ["volume", "issue"], "detail": "原始条目未提供卷期" }
+      ],
+      "sources": ["/input/case.json"],
+      "uncertainty": [],
+      "change_log": ["raw1 与 raw3 合并为 [1]，后续编号前移"]
+    }
+  ]
+}
